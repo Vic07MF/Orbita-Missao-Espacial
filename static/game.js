@@ -7,14 +7,44 @@ async function post(url,body){
   if(!response.ok){const err=new Error('Falha no comando. Atualize a página para retomar.');err.status=response.status;throw err}
   return response.json();
 }
-async function start(fresh=false){
-  if (window.Education) {
-      Education.reset();
-  }
-  key=sessionStorage.getItem('orbita-mission');
-  if(key&&!fresh){try{state=await post('/api/missions/'+key,{n:0,action:'status'})}catch(e){if(e.status!==404)throw e;key=null}}
-  if(!key||fresh){state=await post('/api/missions',{});key=state.id;sessionStorage.setItem('orbita-mission',key)}
-  comparison=null;render();
+async function start(fresh = false) {
+
+    if (window.Education) {
+        Education.reset();
+    }
+
+    key = sessionStorage.getItem("orbita-mission");
+
+    if (key && !fresh) {
+        try {
+            state = await post(
+                "/api/missions/" + key,
+                { n: 0, action: "status" }
+            );
+        } catch (e) {
+            if (e.status !== 404) throw e;
+            key = null;
+        }
+    }
+
+    if (!key || fresh) {
+        state = await post("/api/missions", {});
+        key = state.id;
+        sessionStorage.setItem("orbita-mission", key);
+    }
+
+    comparison = null;
+
+    if (window.PerformanceTracker) {
+        PerformanceTracker.startMission(
+            key,
+            state,
+            fresh
+        );
+    }
+
+    render();
+
 }
 function fields(labels,button,probe=false){
   return labels.map((label,i)=>'<label>'+label+'<input aria-label="'+label+'" name="v'+i+'" type="number" step="1" min="'+(probe?-10:-1000)+'" max="'+(probe?10:1000)+'" required></label>').join('')+'<button>'+button+'</button>';
@@ -44,6 +74,7 @@ function drawPlot(){
   const axis=(name,mi,ma)=>({type:'linear',suggestedMin:mi,suggestedMax:ma,title:{display:true,text:name,color:'#b5c7d8'},grid:{color:c=>c.tick.value===0?'#6c829a':'#253448'},ticks:{color:'#b9c9d9',maxTicksLimit:8}});
   chart=new Chart($('#plot'),{type:'scatter',data:{datasets:sets},options:{animation:false,responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#d8e5ee',boxWidth:14}}},scales:{x:axis(n===2?'Tempo (min)':n===4?'Tempo (s)':'x',x0,x1),y:axis(n===2?'Volume (L)':n===4?'Altura (m)':'y',y0,y1)}}});
 }
+
 function render(){
   const {n,data:d,solved}=state;telemetry=state;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)paint(0);
