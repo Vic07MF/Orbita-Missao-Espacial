@@ -13,7 +13,29 @@ app = FastAPI(title="Órbita • Controle de missão")
 
 def database():
     conn = sqlite3.connect(ROOT / "missoes.sqlite3")
-    conn.execute("CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS missions (
+            id TEXT PRIMARY KEY,
+            data TEXT NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS performance_history (
+            mission_id TEXT PRIMARY KEY,
+            player_id TEXT NOT NULL,
+            completed_at TEXT NOT NULL,
+            score INTEGER NOT NULL,
+            data TEXT NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_history_player
+        ON performance_history (player_id, completed_at)
+    """)
+
     return conn
 
 
@@ -125,6 +147,108 @@ def update(key: str, req: Action):
             raise HTTPException(422, "Comando indisponível ou valor fora do intervalo.")
         conn.execute("UPDATE missions SET data=? WHERE id=?", (json.dumps(m),key))
     return {**public(m), **extra}
+
+
+# ==================================================
+# HISTÓRICO DE DESEMPENHO
+# ==================================================
+
+class PerformanceRecord(BaseModel):
+    player_id: str
+    mission_id: str
+    performance: dict
+    assessments: dict
+
+
+@app.post("/api/history")
+def save_history(record: PerformanceRecord):
+
+    summary = record.performance
+    assessments = record.assessments
+
+    if summary.get("id") != record.mission_id:
+        raise HTTPException(422, "Missão incompatível.")
+
+    if not summary.get("completed"):
+        raise HTTPException(422, "Missão não concluída.")
+
+    if not assessments.get("final"):
+        raise HTTPException(422, "Avaliação final pendente.")
+
+    score = summary.get("score")
+
+    if type(score) is not int or not 0 <= score <= 1000:
+        raise HTTPException(422, "Pontuação inválida.")
+
+    if not record.player_id or len(record.player_id) > 100:
+        raise HTTPException(422, "Identificador inválido.")
+
+    with database() as conn:
+
+        row = conn.execute(
+            "SELECT data FROM missions WHERE id = ?",
+            (record.mission_id,)
+        ).fetchone()
+
+        if not row:
+            raise HTTPException(404, "Missão não encontrada.")
+
+        mission = json.loads(row[0])
+
+        completed = (
+            mission["n"] == 5
+            or (
+                mission["n"] == 4
+                and mission["solved"]
+            )
+        )
+
+        if not completed:
+            raise HTTPException(422, "Missão ainda em andamento.")
+
+        payload = {
+            "performance": summary,
+            "assessments": assessments
+        }
+
+        conn.execute("""
+            INSERT OR IGNORE INTO performance_history (
+                mission_id,
+                player_id,
+                completed_at,
+                score,
+                data
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            record.mission_id,
+            record.player_id,
+            summary["completedAt"],
+            score,
+            json.dumps(payload, ensure_ascii=False)
+        ))
+
+    return {"saved": True}
+
+
+@app.get("/api/history/{player_id}")
+def get_history(player_id: str):
+
+    with database() as conn:
+
+        rows = conn.execute("""
+            SELECT data
+            FROM performance_history
+            WHERE player_id = ?
+            ORDER BY completed_at DESC
+        """, (player_id,)).fetchall()
+
+    return {
+        "records": [
+            json.loads(row[0])
+            for row in rows
+        ]
+    }
 
 
 app.mount("/", StaticFiles(directory=ROOT/"static", html=True), name="painel")
