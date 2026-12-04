@@ -17,7 +17,6 @@ suas funcionalidades, arquitetura e proposta pedagógica.
 
 [![Demonstração do ÓRBITA](https://youtu.be/0TnmfR6MBMw)
 
-[Assistir à apresentação completa no YouTube](https://www.youtube.com/watch?v=ID_DO_VIDEO)
 
 ## Objetivos pedagógicos
 
