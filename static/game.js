@@ -8,6 +8,9 @@ async function post(url,body){
   return response.json();
 }
 async function start(fresh=false){
+  if (window.Education) {
+      Education.reset();
+  }
   key=sessionStorage.getItem('orbita-mission');
   if(key&&!fresh){try{state=await post('/api/missions/'+key,{n:0,action:'status'})}catch(e){if(e.status!==404)throw e;key=null}}
   if(!key||fresh){state=await post('/api/missions',{});key=state.id;sessionStorage.setItem('orbita-mission',key)}
@@ -64,15 +67,249 @@ function render(){
   $('#feedback').textContent=state.message||(solved?'Módulo estabilizado.':'');
   $('#next').hidden=!solved&&n!==5;$('#next').textContent=n===5?'Nova missão':n===4?'Concluir missão':'Próxima fase';
   $('.plot').hidden=n===5;if(n<5)drawPlot();else $('#unit').textContent='CONCLUÍDO';
+  if (window.Education) {
+      Education.render(state);
+  }
+
+  if (window.Modules) {
+      Modules.render(state);
+  }
 }
-async function send(action,values=[]){
-  if(busy)return;busy=true;
-  try{if(state.n===5){await start(true);return}
-    const prev=state.n;
-    state=await post('/api/missions/'+key,{action,values,n:state.n});
-    comparison=state.comparison||(prev===state.n?comparison:null);render()
-  }catch(e){$('#feedback').textContent=e.message}finally{busy=false}
+
+async function send(action, values = []) {
+
+    if (busy || !state) {
+        return;
+    }
+
+    busy = true;
+
+    try {
+
+        /* ======================================
+           INICIAR NOVA MISSÃO
+        ====================================== */
+
+        if (state.n === 5) {
+
+            await start(true);
+
+            document.dispatchEvent(
+
+                new CustomEvent("orbita:mission-restart", {
+
+                    detail: {
+                        startedAt: new Date().toISOString()
+                    }
+
+                })
+
+            );
+
+            return;
+
+        }
+
+
+        /* ======================================
+           PRESERVAR ESTADO ANTERIOR
+        ====================================== */
+
+        const previous = structuredClone(state);
+
+        const previousPhase = previous.n;
+
+
+        /* ======================================
+           COMUNICAÇÃO COM O BACK-END
+        ====================================== */
+
+        state = await post(
+
+            "/api/missions/" + key,
+
+            {
+                action,
+                values,
+                n: previousPhase
+            }
+
+        );
+
+
+        comparison = state.comparison || (
+            previousPhase === state.n
+                ? comparison
+                : null
+        );
+
+
+        /* ======================================
+           ATUALIZAR INTERFACE
+        ====================================== */
+
+        render();
+
+
+        /* ======================================
+           ANALISAR RESPOSTA DO ALUNO
+        ====================================== */
+
+        if (
+            action === "answer" &&
+            window.Education
+        ) {
+
+            Education.processAnswer(
+                previous,
+                state,
+                values
+            );
+
+        }
+
+
+        /* ======================================
+           REGISTRAR MEDIÇÕES DA CAIXA-PRETA
+        ====================================== */
+
+        if (
+            action === "probe" &&
+            previousPhase === 3 &&
+            state.n === 3
+        ) {
+
+            const newMeasurement =
+                state.data.points.length >
+                previous.data.points.length;
+
+            if (newMeasurement) {
+
+                const point =
+                    state.data.points.at(-1);
+
+                document.dispatchEvent(
+
+                    new CustomEvent(
+                        "orbita:measurement",
+
+                        {
+                            detail: {
+                                phaseNumber: 3,
+                                x: point[0],
+                                y: point[1]
+                            }
+                        }
+
+                    )
+
+                );
+
+            }
+
+        }
+
+
+        /* ======================================
+           CONCLUSÃO DE UM MÓDULO
+        ====================================== */
+
+        if (
+            !previous.solved &&
+            state.solved &&
+            previousPhase === state.n
+        ) {
+
+            document.dispatchEvent(
+
+                new CustomEvent(
+                    "orbita:phase-completed",
+
+                    {
+                        detail: {
+                            phaseNumber: state.n,
+                            completedAt:
+                                new Date().toISOString()
+                        }
+                    }
+
+                )
+
+            );
+
+        }
+
+
+        /* ======================================
+           MUDANÇA DE FASE
+        ====================================== */
+
+        if (previousPhase !== state.n) {
+
+            document.dispatchEvent(
+
+                new CustomEvent(
+                    "orbita:phase-changed",
+
+                    {
+                        detail: {
+                            previous: previousPhase,
+                            current: state.n
+                        }
+                    }
+
+                )
+
+            );
+
+        }
+
+
+        /* ======================================
+           CONCLUSÃO DA MISSÃO
+        ====================================== */
+
+        if (
+            previousPhase !== 5 &&
+            state.n === 5
+        ) {
+
+            document.dispatchEvent(
+
+                new CustomEvent(
+                    "orbita:mission-completed",
+
+                    {
+                        detail: {
+                            completedAt:
+                                new Date().toISOString()
+                        }
+                    }
+
+                )
+
+            );
+
+        }
+
+    } catch (error) {
+
+        $("#feedback").textContent =
+            error.message;
+
+        console.error(
+            "[ÓRBITA] Erro durante a operação:",
+            error
+        );
+
+    } finally {
+
+        busy = false;
+
+    }
+
 }
+
 
 /* ==================================================
    EVENTOS DOS FORMULÁRIOS
