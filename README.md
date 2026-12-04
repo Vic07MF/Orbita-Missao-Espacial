@@ -10,6 +10,15 @@ O projeto utiliza uma narrativa espacial na qual o estudante assume a responsabi
 
 A proposta combina gamificação, aprendizagem baseada em problemas, experimentação interativa e acompanhamento individual de desempenho.
 
+## 🎥 Demonstração do sistema
+
+Confira a apresentação completa do ÓRBITA, incluindo
+suas funcionalidades, arquitetura e proposta pedagógica.
+
+[![Demonstração do ÓRBITA](https://youtu.be/0TnmfR6MBMw)
+
+[Assistir à apresentação completa no YouTube](https://www.youtube.com/watch?v=ID_DO_VIDEO)
+
 ## Objetivos pedagógicos
 
 - Compreender o conceito de função.
