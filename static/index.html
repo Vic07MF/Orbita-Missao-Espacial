@@ -1,5 +1,440 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Órbita — Controle de missão</title><link rel="stylesheet" href="/style.css">
-<header><div class="brand"><i>◉</i> ÓRBITA</div><span>CONTROLE DE MISSÃO</span></header>
-<main><div class="title"><div><small>ESTAÇÃO ORBITAL</small><h1>Operação Estabilizar</h1></div><strong id="progress"></strong></div>
-<nav aria-label="Progresso da missão"></nav><section class="grid"><article><div class="bar"><b id="sceneTitle">Telemetria</b><small>VISTA EXTERNA</small></div><canvas id="scene" width="420" height="220" aria-label="Animação do módulo orbital"></canvas><div class="inner"><small id="step"></small><h2 id="title"></h2><p id="brief"></p><div class="formula" id="formula"></div></div></article>
-<article><div class="bar"><b>Plano cartesiano</b><small id="unit"></small></div><div class="plot"><canvas id="plot" aria-label="Gráfico dos dados da fase"></canvas></div><div class="inner console"><div id="reads"></div><form id="probe"></form><form id="answer"></form><p role="status" id="feedback"></p><button hidden id="next">Próxima fase</button></div></article></section></main><script src="/chart.umd.min.js"></script><script src="/scene.js"></script><script src="/game.js"></script></html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Órbita — Controle de missão</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header>
+        <div class="brand">
+            <i>◉</i> ÓRBITA
+        </div>
+
+        <span>CONTROLE DE MISSÃO</span>
+    </header>
+
+    <main>
+
+        <!-- TELA 1: MENU INICIAL -->
+        <section id="screen-home" class="screen">
+
+            <div class="hero">
+
+                <div class="hero-content">
+
+                    <small>OBJETO EDUCACIONAL INTERATIVO</small>
+
+                    <h1>Operação<br>Estabilizar</h1>
+
+                    <p class="hero-description">
+                        Uma estação orbital em perigo.
+                        Quatro sistemas comprometidos.
+                        Uma missão que depende dos seus conhecimentos matemáticos.
+                    </p>
+
+                    <div class="mission-tags">
+                        <span>Função do 1º grau</span>
+                        <span>4 módulos</span>
+                        <span>Desafios interativos</span>
+                    </div>
+
+                    <div class="menu-actions">
+
+                        <button id="start-briefing">
+                            Iniciar missão →
+                        </button>
+
+                        <button id="open-training" class="secondary-button">
+                            Central de treinamento
+                        </button>
+
+                        <button id="open-history" class="secondary-button" disabled>
+                            Histórico de missões
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="hero-visual">
+
+                    <div class="orbital-decoration" aria-hidden="true">
+                        <div class="orbit orbit-one"></div>
+                        <div class="orbit orbit-two"></div>
+                        <div class="orbit orbit-three"></div>
+                        <div class="planet"></div>
+                    </div>
+
+                    <div class="station-status">
+                        <small>STATUS DA ESTAÇÃO</small>
+                        <strong>OPERAÇÃO COMPROMETIDA</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- APRESENTAÇÃO DA ORBI -->
+            <article class="orbi-panel">
+
+                <div class="orbi-avatar" aria-hidden="true">
+                    <div class="orbi-face">
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="orbi-content">
+                    <small>ASSISTENTE DE BORDO</small>
+                    <h3>ORBI</h3>
+
+                    <p>
+                        Olá, cadete! Sou a ORBI, sua Orientadora Robótica
+                        de Bordo Inteligente. Vou acompanhar você durante
+                        a missão e ajudar a compreender os conceitos
+                        matemáticos necessários para recuperar nossa estação.
+                    </p>
+                </div>
+
+            </article>
+
+            <!-- MÓDULOS DA MISSÃO -->
+            <div class="section-heading">
+                <small>OBJETIVOS DA OPERAÇÃO</small>
+                <h2>Quatro módulos. Uma missão.</h2>
+            </div>
+
+            <div class="module-grid">
+
+                <article class="module-card">
+                    <small>MÓDULO 01</small>
+                    <div class="module-symbol" aria-hidden="true">⚡</div>
+                    <h3>Reator</h3>
+                    <p>
+                        Calcule pares ordenados e construa
+                        o gráfico de uma função.
+                    </p>
+                </article>
+
+                <article class="module-card">
+                    <small>MÓDULO 02</small>
+                    <div class="module-symbol" aria-hidden="true">◉</div>
+                    <h3>Oxigênio</h3>
+                    <p>
+                        Descubra a raiz da função e interprete
+                        uma taxa de variação negativa.
+                    </p>
+                </article>
+
+                <article class="module-card">
+                    <small>MÓDULO 03</small>
+                    <div class="module-symbol" aria-hidden="true">▣</div>
+                    <h3>Caixa-preta</h3>
+                    <p>
+                        Investigue entradas e saídas para
+                        recuperar os coeficientes da função.
+                    </p>
+                </article>
+
+                <article class="module-card">
+                    <small>MÓDULO 04</small>
+                    <div class="module-symbol" aria-hidden="true">↗</div>
+                    <h3>Interceptação</h3>
+                    <p>
+                        Encontre o ponto de encontro entre
+                        duas trajetórias.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- TELA 2: BRIEFING -->
+        <section id="screen-briefing" class="screen" hidden>
+
+            <div class="section-heading">
+                <small>TRANSMISSÃO PRIORITÁRIA</small>
+                <h1>Briefing da missão</h1>
+                <p>Leia as instruções antes de assumir o controle da estação.</p>
+            </div>
+
+            <article class="orbi-panel">
+
+                <div class="orbi-avatar" aria-hidden="true">
+                    <div class="orbi-face">
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="orbi-content">
+                    <small>TRANSMISSÃO DA ORBI</small>
+
+                    <h3>Precisamos da sua ajuda, cadete.</h3>
+
+                    <p>
+                        Uma falha nos sistemas da estação orbital
+                        comprometeu quatro módulos essenciais.
+                        Para recuperar a base, você deverá utilizar
+                        funções do primeiro grau para resolver
+                        diferentes problemas.
+                    </p>
+
+                    <p>
+                        Não é necessário saber tudo antes de começar.
+                        Estarei disponível para explicar os conceitos,
+                        orientar suas ações e ajudar quando encontrar dificuldades.
+                    </p>
+                </div>
+
+            </article>
+
+            <div class="briefing-grid">
+
+                <article class="content-card">
+
+                    <small>01 — APRENDIZAGEM</small>
+                    <h2>O que você vai aprender?</h2>
+
+                    <ul class="instruction-list">
+                        <li>Compreender a lei de formação de uma função.</li>
+                        <li>Identificar os coeficientes angular e linear.</li>
+                        <li>Calcular e interpretar pares ordenados.</li>
+                        <li>Construir e analisar gráficos de retas.</li>
+                        <li>Identificar funções crescentes e decrescentes.</li>
+                        <li>Calcular a raiz de uma função.</li>
+                        <li>Encontrar a interseção entre duas funções.</li>
+                    </ul>
+
+                </article>
+
+                <article class="content-card">
+
+                    <small>02 — FUNCIONAMENTO</small>
+                    <h2>Como jogar?</h2>
+
+                    <ol class="instruction-list">
+                        <li>Leia o objetivo de cada módulo.</li>
+                        <li>Observe a função e o plano cartesiano.</li>
+                        <li>Realize os cálculos solicitados.</li>
+                        <li>Informe sua resposta no painel.</li>
+                        <li>Utilize as orientações da ORBI quando necessário.</li>
+                        <li>Estabilize os quatro módulos da estação.</li>
+                    </ol>
+
+                </article>
+
+            </div>
+
+            <div class="screen-actions">
+
+                <button id="briefing-back" class="secondary-button">
+                    ← Voltar
+                </button>
+
+                <button id="briefing-skip" class="secondary-button">
+                    Ir direto para a missão
+                </button>
+
+                <button id="briefing-training">
+                    Iniciar treinamento →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TELA 3: TREINAMENTO -->
+        <section id="screen-training" class="screen" hidden>
+
+            <div class="section-heading">
+                <small>CENTRAL DE APRENDIZAGEM</small>
+                <h1>Treinamento matemático</h1>
+
+                <p>
+                    Explore os conceitos necessários para estabilizar a estação.
+                </p>
+            </div>
+
+            <article class="orbi-panel">
+
+                <div class="orbi-avatar" aria-hidden="true">
+                    <div class="orbi-face">
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="orbi-content">
+                    <small>ORBI — MODO TREINAMENTO</small>
+                    <h3 id="training-orbi-title">Vamos começar!</h3>
+                    <p id="training-orbi-message">
+                        Aprenderemos como as funções descrevem relações
+                        entre diferentes grandezas.
+                    </p>
+                </div>
+
+            </article>
+
+            <div class="training-progress">
+                <span id="training-counter"></span>
+                <div class="training-progress-track">
+                    <div id="training-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="training-grid">
+
+                <article class="content-card">
+
+                    <small id="training-label"></small>
+                    <h2 id="training-title"></h2>
+
+                    <div id="training-content"></div>
+
+                </article>
+
+                <article class="content-card">
+
+                    <small>LABORATÓRIO INTERATIVO</small>
+
+                    <div id="training-interactive"></div>
+
+                </article>
+
+            </div>
+
+            <div class="screen-actions">
+
+                <button id="training-home" class="secondary-button">
+                    Menu inicial
+                </button>
+
+                <button id="training-prev" class="secondary-button">
+                    ← Anterior
+                </button>
+
+                <button id="training-next">
+                    Próximo conceito →
+                </button>
+
+                <button id="training-finish" hidden>
+                    Iniciar missão →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TELA 4: JOGO ORIGINAL -->
+        <section id="screen-game" class="screen" hidden>
+
+            <div class="title">
+
+                <div>
+                    <small>ESTAÇÃO ORBITAL</small>
+                    <h1>Operação Estabilizar</h1>
+                </div>
+
+                <strong id="progress"></strong>
+
+            </div>
+
+            <nav aria-label="Progresso da missão"></nav>
+
+            <section class="grid">
+
+                <!-- PAINEL DE ANIMAÇÃO -->
+                <article>
+
+                    <div class="bar">
+                        <b id="sceneTitle">Telemetria</b>
+                        <small>VISTA EXTERNA</small>
+                    </div>
+
+                    <canvas
+                        id="scene"
+                        width="420"
+                        height="220"
+                        aria-label="Animação do módulo orbital">
+                    </canvas>
+
+                    <div class="inner">
+
+                        <small id="step"></small>
+                        <h2 id="title"></h2>
+                        <p id="brief"></p>
+                        <div class="formula" id="formula"></div>
+
+                    </div>
+
+                </article>
+
+                <!-- PAINEL MATEMÁTICO -->
+                <article>
+
+                    <div class="bar">
+                        <b>Plano cartesiano</b>
+                        <small id="unit"></small>
+                    </div>
+
+                    <div class="plot">
+
+                        <canvas
+                            id="plot"
+                            aria-label="Gráfico dos dados da fase">
+                        </canvas>
+
+                    </div>
+
+                    <div class="inner console">
+
+                        <div id="reads"></div>
+
+                        <form id="probe"></form>
+
+                        <form id="answer"></form>
+
+                        <p role="status" id="feedback"></p>
+
+                        <button hidden id="next">
+                            Próxima fase
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <span>ÓRBITA — Operação Estabilizar</span>
+        <span>Matemática • Tecnologia • Exploração</span>
+    </footer>
+
+    <!-- BIBLIOTECAS E SCRIPTS -->
+    <script src="/chart.umd.min.js"></script>
+    <script src="/scene.js"></script>
+    <script src="/orbi.js"></script>
+    <script src="/training.js"></script>
+    <script src="/game.js"></script>
+    <script src="/onboarding.js"></script>
+
+</body>
+</html>

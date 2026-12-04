@@ -73,6 +73,121 @@ async function send(action,values=[]){
     comparison=state.comparison||(prev===state.n?comparison:null);render()
   }catch(e){$('#feedback').textContent=e.message}finally{busy=false}
 }
-for(const id of ['probe','answer'])$('#'+id).onsubmit=e=>{e.preventDefault();send(id,Array.from(new FormData(e.target).values(),Number))};
-$('#answer').oninput=()=>{if(state.n===4)drawPlot()};$('#next').onclick=()=>send('next');
-start().catch(e=>$('#feedback').textContent=e.message);
+
+/* ==================================================
+   EVENTOS DOS FORMULÁRIOS
+================================================== */
+
+for (const id of ["probe", "answer"]) {
+
+    $("#" + id).onsubmit = event => {
+
+        event.preventDefault();
+
+        if (!state || busy) {
+            return;
+        }
+
+        const values = Array.from(
+            new FormData(event.target).values(),
+            Number
+        );
+
+        send(id, values);
+
+    };
+
+}
+
+
+/* ==================================================
+   ATUALIZAÇÃO INTERATIVA DO GRÁFICO
+================================================== */
+
+$("#answer").oninput = () => {
+
+    if (state?.n === 4 && !busy) {
+
+        drawPlot();
+
+    }
+
+};
+
+
+/* ==================================================
+   AVANÇO ENTRE FASES
+================================================== */
+
+$("#next").onclick = () => {
+
+    if (!state || busy) {
+        return;
+    }
+
+    send("next");
+
+};
+
+
+/* ==================================================
+   INICIALIZAÇÃO CONTROLADA DA MISSÃO
+================================================== */
+
+let gameInitialized = false;
+let gameInitializing = false;
+
+
+async function initializeGame() {
+
+    if (gameInitialized || gameInitializing) {
+        return;
+    }
+
+    gameInitializing = true;
+
+    $("#feedback").textContent =
+        "Estabelecendo conexão com a estação orbital...";
+
+    try {
+
+        await start();
+
+        gameInitialized = true;
+
+        console.info(
+            "[ÓRBITA] Missão inicializada com sucesso."
+        );
+
+    } catch (error) {
+
+        $("#feedback").textContent =
+            error.message;
+
+        console.error(
+            "[ÓRBITA] Falha ao inicializar a missão:",
+            error
+        );
+
+        if (window.Onboarding) {
+            Onboarding.resetMissionState();
+        }
+
+    } finally {
+
+        gameInitializing = false;
+
+    }
+
+}
+
+
+/* ==================================================
+   INTEGRAÇÃO COM O ONBOARDING
+================================================== */
+
+document.addEventListener(
+    "orbita:mission-start",
+    initializeGame
+);
+
