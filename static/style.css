@@ -2675,3 +2675,127 @@ input:disabled {
     }
 
 }
+
+/* ==================================================
+   REFINAMENTO FINAL
+================================================== */
+
+.game-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.game-navigation span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.about-technologies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.about-technologies span {
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--cyan);
+    font-family: monospace;
+    font-size: 13px;
+}
+
+#screen-about p {
+    line-height: 1.8;
+    margin: 12px 0;
+}
+
+#screen-about li {
+    line-height: 1.8;
+}
+
+#screen-about .report-card {
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Acessibilidade */
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* Responsividade */
+
+canvas {
+    max-width: 100%;
+}
+
+.report-card,
+.content-card,
+.performance-stat,
+.history-record,
+.assessment-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+
+    .game-navigation {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .game-navigation span {
+        text-align: center;
+    }
+
+    .menu-actions {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .menu-actions button {
+        width: 100%;
+    }
+
+    .guide-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .report-phase-heading {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .assessment-option {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .history-record summary {
+        flex-wrap: wrap;
+    }
+
+    .about-technologies span {
+        font-size: 11px;
+        padding: 8px 12px;
+    }
+
+}
